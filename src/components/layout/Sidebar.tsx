@@ -30,21 +30,24 @@ export default function Sidebar() {
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <aside className={clsx(styles.sidebar, isCollapsed && styles.collapsed, 'glass')}>
-      <div className={styles.logoContainer}>
-        <div className={styles.logo}>
-          <div className={styles.logoIcon} />
-          {!isCollapsed && <span className={styles.logoText}>FinEdge</span>}
+    <aside className={clsx(
+      "h-screen sticky top-0 bg-background/50 border-r border-white/5 transition-all duration-300 z-50 flex flex-col glass",
+      isCollapsed ? "w-[80px]" : "w-[260px]"
+    )}>
+      <div className="h-20 px-6 flex items-center justify-between border-b border-white/5">
+        <div className="flex items-center gap-3 overflow-hidden">
+          <div className="w-8 h-8 rounded-lg bg-accent shrink-0" />
+          {!isCollapsed && <span className="text-xl font-bold tracking-tight whitespace-nowrap">FinEdge</span>}
         </div>
         <button 
-          className={styles.collapseButton}
+          className="p-1.5 hover:bg-white/5 rounded-lg text-muted transition-all"
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
           {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
         </button>
       </div>
 
-      <nav className={styles.nav}>
+      <nav className="flex-1 py-6 px-3 flex flex-col gap-1">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -53,23 +56,29 @@ export default function Sidebar() {
             <Link 
               key={item.name} 
               href={item.href}
-              className={clsx(styles.navItem, isActive && styles.navItemActive)}
+              className={clsx(
+                "flex items-center gap-3 p-3 text-muted hover:text-foreground hover:bg-white/5 rounded-xl transition-all relative group",
+                isActive && "text-accent bg-accent/10 hover:bg-accent/15"
+              )}
             >
-              <Icon size={20} className={styles.icon} />
-              {!isCollapsed && <span>{item.name}</span>}
-              {isActive && !isCollapsed && <div className={styles.activeIndicator} />}
+              <Icon size={20} className="shrink-0" />
+              {!isCollapsed && <span className="text-sm font-medium whitespace-nowrap">{item.name}</span>}
+              {isActive && !isCollapsed && <div className="absolute left-0 w-1 h-6 bg-accent rounded-full" />}
             </Link>
           );
         })}
       </nav>
 
-      <div className={styles.sidebarFooter}>
-        <div className={styles.userProfile}>
-          <div className={styles.avatar}>JS</div>
+      <div className="p-4 border-t border-white/5">
+        <div className={clsx(
+          "flex items-center p-2 bg-white/5 rounded-xl",
+          isCollapsed ? "justify-center" : "gap-3"
+        )}>
+          <div className="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center text-accent text-sm font-bold shrink-0">JS</div>
           {!isCollapsed && (
-            <div className={styles.userInfo}>
-              <p className={styles.userName}>John Smith</p>
-              <p className={styles.userPlan}>Pro Plan</p>
+            <div className="flex flex-col overflow-hidden">
+              <p className="text-sm font-semibold whitespace-nowrap">John Smith</p>
+              <p className="text-[10px] text-muted uppercase tracking-wider font-bold">Pro Plan</p>
             </div>
           )}
         </div>

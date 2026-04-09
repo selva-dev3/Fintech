@@ -20,7 +20,6 @@ import {
 } from 'recharts';
 import { motion } from 'framer-motion';
 import { clsx } from 'clsx';
-import styles from './Dashboard.module.css';
 
 const data = [
   { name: 'Jan', revenue: 4000, expenses: 2400 },
@@ -66,19 +65,69 @@ const kpis = [
   },
 ];
 
+import { useTransactions, useDashboardStats } from '@/hooks/useDashboard';
+
 export default function Dashboard() {
+  const { data: transactions, isLoading: isTLoading } = useTransactions();
+  const { data: stats, isLoading: isSLoading } = useDashboardStats();
+
+  const activeKpis = [
+    { 
+      title: 'Total Revenue', 
+      value: stats ? `$${stats.totalRevenue.toLocaleString()}` : '$0.00', 
+      change: '+20.1%', 
+      trend: 'up', 
+      icon: DollarSign,
+      color: 'indigo'
+    },
+    { 
+      title: 'Pending Invoices', 
+      value: stats ? `$${stats.pendingInvoices.toLocaleString()}` : '$0.00', 
+      change: '-5.2%', 
+      trend: 'down', 
+      icon: Clock,
+      color: 'warning'
+    },
+    { 
+      title: 'Paid Today', 
+      value: stats ? `$${stats.paidToday.toLocaleString()}` : '$0.00', 
+      change: '+12%', 
+      trend: 'up', 
+      icon: CheckCircle2,
+      color: 'success'
+    },
+    { 
+      title: 'Estimated Tax', 
+      value: stats ? `$${stats.estimatedTax.toLocaleString()}` : '$0.00', 
+      change: '+2.5%', 
+      trend: 'up', 
+      icon: AlertCircle,
+      color: 'error'
+    },
+  ];
+
+  if (isSLoading || isTLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent"></div>
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.container}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-8">
+      <header className="flex justify-between items-end">
         <div>
-          <h1>Financial Overview</h1>
-          <p className={styles.subtitle}>Welcome back, here's what's happening today.</p>
+          <h1 className="text-3xl">Financial Overview</h1>
+          <p className="text-muted mt-2">Welcome back, here's what's happening today.</p>
         </div>
-        <button className={clsx(styles.btnPrimary, 'glass')}>Download Report</button>
+        <button className="px-6 py-3 bg-accent text-white font-semibold rounded-xl hover:bg-accent-hover hover:-translate-y-0.5 transition-all duration-200 glass">
+          Download Report
+        </button>
       </header>
 
-      <section className={styles.grid}>
-        {kpis.map((kpi, i) => {
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {activeKpis.map((kpi, i) => {
           const Icon = kpi.icon;
           return (
             <motion.div 
@@ -86,15 +135,24 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.1 }}
-              className={clsx(styles.kpiCard, 'glass', 'card-hover')}
+              className="p-6 flex items-center gap-5 glass card-hover"
             >
-              <div className={clsx(styles.kpiIcon, styles[`icon-${kpi.color}`])}>
+              <div className={clsx(
+                "w-[50px] h-[50px] rounded-xl flex items-center justify-center",
+                kpi.color === 'indigo' && "bg-indigo-500/10 text-indigo-400",
+                kpi.color === 'warning' && "bg-warning/10 text-warning",
+                kpi.color === 'success' && "bg-success/10 text-success",
+                kpi.color === 'error' && "bg-error/10 text-error"
+              )}>
                 <Icon size={24} />
               </div>
-              <div className={styles.kpiInfo}>
-                <p className={styles.kpiTitle}>{kpi.title}</p>
-                <h3>{kpi.value}</h3>
-                <span className={clsx(styles.kpiChange, kpi.trend === 'up' ? styles.up : styles.down)}>
+              <div>
+                <p className="text-sm text-muted font-medium">{kpi.title}</p>
+                <h3 className="text-2xl my-1">{kpi.value}</h3>
+                <span className={clsx(
+                  "text-xs flex items-center gap-1 font-semibold", 
+                  kpi.trend === 'up' ? "text-success" : "text-error"
+                )}>
                   {kpi.trend === 'up' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
                   {kpi.change}
                 </span>
@@ -104,16 +162,16 @@ export default function Dashboard() {
         })}
       </section>
 
-      <div className={styles.chartSection}>
-        <div className={clsx(styles.chartCard, 'glass')}>
-          <div className={styles.chartHeader}>
-            <h3>Cash Flow Trend</h3>
-            <select className={styles.chartSelect}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="p-6 flex flex-col glass lg:col-span-2">
+          <div className="flex justify-between items-center mb-8">
+            <h3 className="text-xl">Cash Flow Trend</h3>
+            <select className="bg-white/5 border border-white/10 text-white px-3 py-1.5 rounded-lg text-sm outline-none">
               <option>Last 6 Months</option>
               <option>Last Year</option>
             </select>
           </div>
-          <div className={styles.chartContainer}>
+          <div className="h-[350px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data}>
                 <defs>
@@ -157,25 +215,33 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className={clsx(styles.recentActivity, 'glass')}>
-          <h3>Recent Transactions</h3>
-          <div className={styles.activityList}>
-            {[1, 2, 3, 4, 5].map((_, i) => (
-              <div key={i} className={styles.activityItem}>
-                <div className={styles.activityIcon}>
+        <div className="p-6 flex flex-col glass">
+          <h3 className="text-xl">Recent Transactions</h3>
+          <div className="mt-6 flex flex-col gap-4">
+            {transactions?.map((transaction, i) => (
+              <div key={transaction.id} className="flex items-center gap-4 p-3 rounded-xl transition-colors hover:bg-white/5 group">
+                <div className="w-8 h-8 bg-white/5 rounded-lg flex items-center justify-center text-muted group-hover:text-accent transition-colors">
                   <DollarSign size={16} />
                 </div>
-                <div className={styles.activityDetails}>
-                  <p className={styles.activityTitle}>AWS Cloud Services</p>
-                  <p className={styles.activityDate}>April 12, 2024</p>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold">{transaction.description}</p>
+                  <p className="text-xs text-muted">{new Date(transaction.date).toLocaleDateString()}</p>
                 </div>
-                <div className={styles.activityAmount}>
-                  -$120.50
+                <div className={clsx(
+                  "text-sm font-bold",
+                  transaction.amount < 0 ? "text-error" : "text-success"
+                )}>
+                  {transaction.amount < 0 ? '-' : ''}${Math.abs(transaction.amount).toLocaleString()}
                 </div>
               </div>
             ))}
+            {(!transactions || transactions.length === 0) && (
+              <p className="text-center text-muted py-8 text-sm">No recent transactions found.</p>
+            )}
           </div>
-          <button className={styles.viewAllBtn}>View All Activity</button>
+          <button className="mt-8 bg-transparent text-accent font-semibold text-sm p-2 rounded-lg hover:bg-accent/10 transition-all duration-200">
+            View All Activity
+          </button>
         </div>
       </div>
     </div>

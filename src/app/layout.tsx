@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: "Manage your bank transactions, invoices, and taxes with ease.",
 };
 
+import Providers from "@/components/Providers";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -19,34 +21,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <div className="app-container">
-          <Sidebar />
-          <div className="main-wrapper">
-            <Header />
-            <main className="content">
-              {children}
-            </main>
+        <Providers>
+          <div className="flex min-h-screen">
+            <Sidebar />
+            <div className="flex-1 w-[calc(100%-260px)] ml-auto transition-all duration-300">
+              <Header />
+              <main className="p-8 max-w-[1400px] mx-auto">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
-        <style dangerouslySetInnerHTML={{ __html: `
-          .app-container {
-            display: flex;
-            min-height: 100vh;
-          }
-          .main-wrapper {
-            flex: 1;
-            margin-left: auto;
-            width: calc(100% - 260px);
-            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-          }
-          /* This should handle the sidebar collapse logic in CSS if we were purely CSS, 
-             but for now we'll stick to a fixed width or handle it via a shared state/class */
-          .content {
-            padding: 2rem;
-            max-width: 1400px;
-            margin: 0 auto;
-          }
-        `}} />
+        </Providers>
       </body>
     </html>
   );
